@@ -1,6 +1,6 @@
 # SVB (March 2023): did banks with more uninsured deposits lose deposits, and
 # did the money leave or just move into insured accounts?
-# Reads the CSVs exported from SQL (see sql/) and writes tables/figures to results/.
+# Reads the CSVs exported from SQL (data/) and writes tables/figures to results/.
 from pathlib import Path
 import warnings
 
@@ -16,6 +16,7 @@ from scipy import stats
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
 OUT = ROOT / "results"
 FIG = OUT / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
@@ -147,7 +148,7 @@ def joint_f_test(model, names):
 
 
 def load_two_period():
-    cs = pd.read_csv(ROOT / "banks_before_after_svb.csv")
+    cs = pd.read_csv(DATA / "banks_before_after_svb.csv")
     cs["x10"] = cs["uninsured_share"] / 10   # per 10 pts
     cs["crisis"] = (cs["period"] == "crisis").astype(int)
     cs["outflow5"] = np.where(cs["dep_growth"].notna(), (cs["dep_growth"] < -5).astype(float), np.nan)
@@ -155,7 +156,7 @@ def load_two_period():
 
 
 def load_panel():
-    pn = pd.read_csv(ROOT / "banks_growth_panel.csv", parse_dates=["qdate"])
+    pn = pd.read_csv(DATA / "banks_growth_panel.csv", parse_dates=["qdate"])
     pn["q"] = pn["qdate"].dt.to_period("Q")
 
     for v in ["dep_growth", "unins_growth", "ins_growth"]:
@@ -415,7 +416,7 @@ DECILES = np.arange(1, 11)
 
 
 def figure_quartile_paths():
-    g = pd.read_csv(ROOT / "deposits_by_group.csv", parse_dates=["qdate"])
+    g = pd.read_csv(DATA / "deposits_by_group.csv", parse_dates=["qdate"])
     colors = {1: "#A9C4E8", 2: "#6F9AD3", 3: "#3C6FB8", 4: "#0B3A82"}
     fig, ax = plt.subplots(figsize=(7.5, 4))
     for quartile, sub in g.sort_values("qdate").groupby("x_quartile"):

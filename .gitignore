@@ -11,7 +11,7 @@ __pycache__/
 steps_log.md
 # first version of the analysis (kept locally)
 old_version_v1/
-# personal notes and raw downloads (anyone can download them from FDIC, see README)
+# personal notes, and the original download folder (clean copy is in data/raw)
 details*/
 cvs files*/
 # old export, not used by the code anymore

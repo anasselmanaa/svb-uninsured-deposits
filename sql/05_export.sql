@@ -1,4 +1,4 @@
--- Exports for python: save each grid as csv in the project root.
+-- Exports for python: save each grid as csv in data/.
 -- banks_growth_panel.csv comes from 06.
 USE svb_project;
 GO

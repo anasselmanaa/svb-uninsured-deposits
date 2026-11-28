@@ -77,5 +77,5 @@ FROM v_growth_panel
 GROUP BY qdate
 ORDER BY qdate;
 
--- -> banks_growth_panel.csv
+-- -> data/banks_growth_panel.csv
 SELECT * FROM v_growth_panel ORDER BY CERT, qdate;

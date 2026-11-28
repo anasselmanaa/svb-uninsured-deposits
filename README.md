@@ -50,7 +50,7 @@ Full write-up: [`report/report.md`](report/report.md). All tables: [`results/all
 ## Pipeline
 
 ```
-FDIC quarterly CSVs (16 quarters)
+data/raw/  FDIC quarterly CSVs (16 quarters)
    │  sql/00_docker_copy.sh     copy files into the SQL Server container
    ▼
 SQL Server 2022 (Docker)
@@ -60,6 +60,8 @@ SQL Server 2022 (Docker)
    │  sql/04_event_study.sql    views: bank-quarter panel and quartile medians
    │  sql/05_export.sql         export the two-period and quartile files
    │  sql/06_growth_panel.sql   quarterly growth of total, uninsured and insured deposits (main panel)
+   ▼
+data/  exported analysis files
    ▼
 Python
    │  python/regressions.py     7 tables + 4 figures in results/ (about 1 minute)
@@ -73,15 +75,18 @@ report/report.md               research proposal (question, motivation, design, 
 ```
 sql/          SQL Server scripts, run in order 00 → 06
 python/       regressions.py, requirements.txt, stata_version.do
+data/raw/     FDIC call report extracts, one file per quarter (2020Q1-2023Q4)
+data/         analysis files exported from SQL (used by Python and Stata)
 results/      tables (.md, .csv) and figures (.png)
 report/       written report
-*.csv         exported analysis files
 ```
 
 ## How to run
 
-1. Download the quarterly financial data from [FDIC BankFind Suite](https://banks.data.fdic.gov/bankfind-suite/financialreporting) (fields: ASSET, CERT, DEP, DEPINS, DEPUNINS, EQ, LNLSNET, NAMEFULL, NETINC, REPDTE, ROA, SC, SCAA, SCAF, SCHA, SCHF, STALP).
-2. Start SQL Server in Docker, run `sql/00_docker_copy.sh`, then `sql/01` to `sql/06`, saving the outputs as CSV in the project root (`banks_before_after_svb.csv`, `deposits_by_group.csv`, `banks_growth_panel.csv`).
+**Quick start (no SQL needed):** the analysis files are already in `data/`, so you can go straight to step 3.
+
+1. The raw data is in `data/raw/` (one CSV per quarter). It comes from [FDIC BankFind Suite](https://banks.data.fdic.gov/bankfind-suite/financialreporting), fields: ASSET, CERT, DEP, DEPINS, DEPUNINS, EQ, LNLSNET, NAMEFULL, NETINC, REPDTE, ROA, SC, SCAA, SCAF, SCHA, SCHF, STALP. Amounts in $ thousands.
+2. To rebuild from scratch: start SQL Server in Docker, run `sql/00_docker_copy.sh`, then `sql/01` to `sql/06`, saving the outputs as CSV in `data/` (`banks_before_after_svb.csv`, `deposits_by_group.csv`, `banks_growth_panel.csv`).
 3. Run the regressions:
 
 ```bash

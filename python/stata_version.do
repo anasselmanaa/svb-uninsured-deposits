@@ -3,7 +3,7 @@
 global controls log_assets equity_ratio loans_ratio securities_ratio roa
 
 * two-period version (crisis vs placebo)
-import delimited "banks_before_after_svb.csv", clear
+import delimited "data/banks_before_after_svb.csv", clear
 gen x10      = uninsured_share / 10
 gen crisis   = period == "crisis"
 gen outflow5 = dep_growth < -5 if !missing(dep_growth)
@@ -28,7 +28,7 @@ foreach c in 1 0 {
 reg outflow5 c.x10##i.crisis c.($controls)##i.crisis, vce(cluster cert)
 
 * quarterly panel
-import delimited "banks_growth_panel.csv", clear
+import delimited "data/banks_growth_panel.csv", clear
 gen q = qofd(date(qdate, "YMD"))
 format q %tq
 xtset cert q
