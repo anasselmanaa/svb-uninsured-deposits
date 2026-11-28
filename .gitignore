@@ -1,5 +1,6 @@
 # course material and textbook (copyrighted, not ours to share)
 *.pdf
+!powerbi/*.pdf
 pdfs/
 screenshots/
 *.png.png

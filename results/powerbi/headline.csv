@@ -1,0 +1,5 @@
+outcome,effect,se,p_value,stars,card
+Total deposits,-0.4013,0.0839,0.0,***,-0.40***
+Uninsured deposits,-2.5502,0.2871,0.0,***,-2.55***
+Insured deposits,1.5167,0.1337,0.0,***,+1.52***
+Lost > 5% (0/1),2.0519,0.4311,0.0,***,+2.05***

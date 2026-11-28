@@ -501,9 +501,14 @@ def figure_uninsured_vs_insured(pn):
     plt.close(fig)
 
 
-def export_powerbi(pn):
-    # feeds the Power BI dashboard
+def export_powerbi(pn, coefs, fits):
+    # everything the Power BI dashboard reads, in results/powerbi/
+    pbi = OUT / "powerbi"
+    pbi.mkdir(exist_ok=True)
+
+    # 1. average growth by quartile and quarter
     quartile = pd.qcut(pn["x_dec22"].rank(method="first"), 4, labels=False) + 1
+    names = {1: "Q1 lowest uninsured", 2: "Q2", 3: "Q3", 4: "Q4 highest uninsured"}
     out = (pn.assign(x_quartile=quartile)
              .groupby(["qdate", "x_quartile"])
              .agg(nb_banks=("CERT", "size"),
@@ -513,9 +518,31 @@ def export_powerbi(pn):
                   share_lost_5pct=("outflow5", "mean"))
              .reset_index())
     out["quarter"] = out["qdate"].dt.to_period("Q").astype(str)
-    out["group"] = out["x_quartile"].map({1: "Q1 lowest uninsured", 2: "Q2", 3: "Q3", 4: "Q4 highest uninsured"})
+    out["group"] = out["x_quartile"].map(names)
     out["share_lost_5pct"] *= 100
-    out.round(3).to_csv(OUT / "powerbi_growth_by_quartile.csv", index=False)
+    out.round(3).to_csv(pbi / "by_quartile.csv", index=False)
+
+    # 2. event study coefficients with 95% CI
+    ev = coefs.copy()
+    ev["qdate"] = ev["quarter"].apply(lambda q: pd.Period(q).end_time.normalize())
+    ev["ci_low"] = ev["coef"] - 1.96 * ev["se"]
+    ev["ci_high"] = ev["coef"] + 1.96 * ev["se"]
+    ev["period"] = np.select([ev["quarter"] < str(SVB_QUARTER), ev["quarter"] == str(SVB_QUARTER)],
+                             ["Before SVB", "SVB quarter"], "After SVB")
+    ev.round(4).to_csv(pbi / "event_study.csv", index=False)
+
+    # 3. headline numbers for the KPI cards (Table 3, column a)
+    rows = []
+    for y, label in OUTCOMES.items():
+        m = fits[y]
+        scale = 100 if y == "outflow5" else 1         # probability -> percentage points
+        rows.append({"outcome": label,
+                     "effect": m.params["x_crisis"] * scale,
+                     "se": m.std_errors["x_crisis"] * scale,
+                     "p_value": m.pvalues["x_crisis"],
+                     "stars": stars(m.pvalues["x_crisis"]),
+                     "card": f"{m.params['x_crisis'] * scale:+.2f}{stars(m.pvalues['x_crisis'])}"})
+    pd.DataFrame(rows).round(4).to_csv(pbi / "headline.csv", index=False)
 
 
 def main():
@@ -542,7 +569,7 @@ def main():
     figure_outflows_by_decile(cs)
     figure_event_study(event_coefs)
     figure_uninsured_vs_insured(pn)
-    export_powerbi(pn)
+    export_powerbi(pn, event_coefs, main_fits)
 
     (OUT / "all_tables.md").write_text("# Regression results\n\n" + "\n\n".join(tables))
     print("Done. Tables and figures are in", OUT)
