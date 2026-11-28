@@ -33,6 +33,14 @@ Main model: difference-in-differences over 15 quarters with bank and quarter fix
 
 Full write-up: [`report/report.md`](report/report.md). All tables: [`results/all_tables.md`](results/all_tables.md).
 
+## Dashboard
+
+A one-page Power BI dashboard that answers the main question for a non-technical audience: the three headline effects, uninsured deposit growth by group of banks, the event study, and where the money went in Q1 2023.
+
+![Power BI dashboard](powerbi/dashboard.png)
+
+Open [`powerbi/svb_dashboard.pbix`](powerbi/svb_dashboard.pbix) in Power BI Desktop, or see the [PDF version](powerbi/svb_dashboard.pdf). It reads the three files in `results/powerbi/`, which `regressions.py` writes.
+
 ---
 
 ## Methods
@@ -68,6 +76,7 @@ Python
    │  python/stata_version.do   the same models in Stata
    ▼
 report/report.md               research proposal (question, motivation, design, results)
+powerbi/svb_dashboard.pbix     one-page dashboard built on results/powerbi/
 ```
 
 ## Repository structure
@@ -77,7 +86,8 @@ sql/          SQL Server scripts, run in order 00 → 06
 python/       regressions.py, requirements.txt, stata_version.do
 data/raw/     FDIC call report extracts, one file per quarter (2020Q1-2023Q4)
 data/         analysis files exported from SQL (used by Python and Stata)
-results/      tables (.md, .csv) and figures (.png)
+results/      tables (.md, .csv) and figures (.png); results/powerbi/ feeds the dashboard
+powerbi/      Power BI dashboard (.pbix, PDF and preview image)
 report/       written report
 ```
 
