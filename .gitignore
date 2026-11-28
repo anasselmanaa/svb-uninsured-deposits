@@ -1,0 +1,18 @@
+# course material and textbook (copyrighted, not ours to share)
+*.pdf
+pdfs/
+screenshots/
+*.png.png
+# temp files
+.bbq.csv.gz
+__pycache__/
+.DS_Store
+# personal study notes
+steps_log.md
+# first version of the analysis (kept locally)
+old_version_v1/
+# personal notes and raw downloads (anyone can download them from FDIC, see README)
+details*/
+cvs files*/
+# old export, not used by the code anymore
+banks_by_quarter.csv
